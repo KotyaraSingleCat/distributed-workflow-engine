@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <bytecodeTargetLevel>
+      <module name="wf-api" target="25" />
+      <module name="wf-api.main" target="25" />
+      <module name="wf-api.test" target="25" />
+    </bytecodeTargetLevel>
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="distributed-workflow-engine" options="-parameters" />
+      <module name="distributed-workflow-engine.main" options="-parameters" />
+      <module name="distributed-workflow-engine.test" options="-parameters" />
+      <module name="wf-api" options="-parameters" />
+      <module name="wf-api.main" options="-parameters" />
+      <module name="wf-api.test" options="-parameters" />
+    </option>
+  </component>
+</project>
