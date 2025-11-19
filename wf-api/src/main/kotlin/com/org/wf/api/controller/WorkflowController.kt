@@ -1,10 +1,13 @@
 package com.org.wf.api.controller
 
-import com.org.wf.api.dao.WorkflowStatus
+import com.org.wf.api.domain.WorkflowStatus
 import com.org.wf.api.dto.AddNewTaskRequest
 import com.org.wf.api.dto.CreateResponse
+import com.org.wf.api.dto.CreateWorkflowRequest
+import com.org.wf.api.dto.DoneTaskRequest
 import com.org.wf.api.dto.GetWorkflowResponse
 import com.org.wf.api.service.WorkflowService
+import jakarta.validation.Valid
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -20,7 +23,7 @@ class WorkflowController (
 ) {
 
     @PostMapping
-    fun create(name: String) : CreateResponse { return service.create(name) }
+    fun create(@RequestBody @Valid create: CreateWorkflowRequest) : CreateResponse { return service.create(create) }
 
     @GetMapping("/{id}")
     fun getById(@PathVariable id: String) : GetWorkflowResponse { return service.getById(id) }
@@ -43,25 +46,26 @@ class WorkflowController (
         @PathVariable id: String,
         @PathVariable taskId: String
     ) : GetWorkflowResponse {
-        return service.runTask()
+        return service.runTask(id, taskId)
     }
 
     @PostMapping("/{id}/tasks/{taskId}/done")
     fun doneTask(
         @PathVariable id: String,
-        @PathVariable taskId: String
+        @PathVariable taskId: String,
+        @RequestBody request: DoneTaskRequest
     ) : GetWorkflowResponse {
-        return service.doneTask()
+        return service.doneTask(id, taskId, request)
     }
 
     @GetMapping
     fun filterTask(
-        @RequestParam status: String,
-        @RequestParam createdFrom: String,
-        @RequestParam createdTo: String,
-        @RequestParam page: String,
-        @RequestParam size: String
-        ) : GetWorkflowResponse {
-        return service.filterTask()
+        @RequestParam(required = false) status: WorkflowStatus?,
+        @RequestParam(required = false) createdFrom: String?,
+        @RequestParam(required = false) createdTo: String?,
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = "20") size: Int
+        ) : List<GetWorkflowResponse> {
+        return service.filterTask(status, createdFrom, createdTo, page, size)
     }
 }

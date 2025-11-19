@@ -1,5 +1,6 @@
 package com.org.wf.api.dao
 
+import com.org.wf.api.domain.TaskStatus
 import org.springframework.data.annotation.Id
 import org.springframework.data.relational.core.mapping.Table
 import java.time.LocalDateTime
@@ -16,6 +17,6 @@ data class Task(
     val timeoutSec: Int?,
     val maxAttempts: Int?,
     val attempt: Int?,
-    val status: String,
+    var status: TaskStatus,
     val createdAt: LocalDateTime = LocalDateTime.now()
 )

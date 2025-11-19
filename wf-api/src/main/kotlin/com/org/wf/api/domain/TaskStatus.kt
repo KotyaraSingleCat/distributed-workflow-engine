@@ -1,4 +1,4 @@
-package com.org.wf.api.dao
+package com.org.wf.api.domain
 
 enum class TaskStatus {
     PENDING,

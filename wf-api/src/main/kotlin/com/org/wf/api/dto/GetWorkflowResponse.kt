@@ -1,6 +1,6 @@
 package com.org.wf.api.dto
 
-import com.org.wf.api.dao.WorkflowStatus
+import com.org.wf.api.domain.WorkflowStatus
 import java.time.LocalDateTime
 import java.util.UUID
 
