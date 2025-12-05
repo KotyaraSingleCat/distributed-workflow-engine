@@ -3,6 +3,8 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/Distributed Workflow Engine.iml" filepath="$PROJECT_DIR$/Distributed Workflow Engine.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/wf-api.main.iml" filepath="$PROJECT_DIR$/.idea/modules/wf-api.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/wf-api.test.iml" filepath="$PROJECT_DIR$/.idea/modules/wf-api.test.iml" />
     </modules>
   </component>
 </project>

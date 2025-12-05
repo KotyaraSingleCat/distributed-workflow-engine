@@ -1,0 +1,62 @@
+package com.org.wf.api.service;
+
+import com.org.wf.api.domain.Task;
+import com.org.wf.api.domain.Workflow;
+import com.org.wf.api.dto.CreateTaskRequest;
+import com.org.wf.api.dto.CreateWorkflowRequest;
+import com.org.wf.api.dto.WorkflowDto;
+import com.org.wf.api.exception.WorkflowNotFoundException;
+import com.org.wf.api.mapper.WorkflowMapper;
+import com.org.wf.api.repository.TaskRepository;
+import com.org.wf.api.repository.WorkflowRepository;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.springframework.stereotype.Service;
+
+import java.util.UUID;
+
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Service
+public class WorkflowService {
+
+    WorkflowRepository workflowRepository;
+
+    TaskRepository taskRepository;
+
+    WorkflowMapper workflowMapper;
+
+    public WorkflowDto createWorkflow(CreateWorkflowRequest request){
+        Workflow workflow = workflowRepository.save(new Workflow(request.name()));
+        return workflowMapper.toDto(workflow);
+    }
+
+    public WorkflowDto getWorkflow(UUID id){
+        Workflow workflow = workflowRepository.findById(id);
+        if (workflow == null) {
+            throw new WorkflowNotFoundException(String.format("Workflow %s not found.", id));
+        }
+        return workflowMapper.toDto(workflow);
+    }
+
+    public WorkflowDto createTask(UUID workflowId, CreateTaskRequest request) {
+        Workflow workflow = workflowRepository.findById(workflowId);
+        if (workflow == null) {
+            throw new WorkflowNotFoundException(String.format("Workflow %s not found. Task cannot be create", workflowId));
+        }
+        Task task = taskRepository.save(new Task(workflowId, request.type(), request.dependencies(), request.payload()));
+        workflow.addTask(task);
+        workflowRepository.save(workflow);
+        return workflowMapper.toDto(workflow);
+    }
+
+    public void runWorkflow(UUID workflowId) {
+        Workflow workflow = workflowRepository.findById(workflowId);
+        if (workflow == null) {
+            throw new WorkflowNotFoundException(String.format("Workflow %s not found. Task cannot be run", workflowId));
+        }
+        workflow.startWorkflow();
+        workflowRepository.save(workflow);
+    }
+}

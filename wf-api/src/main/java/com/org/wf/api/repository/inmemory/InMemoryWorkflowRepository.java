@@ -1,0 +1,34 @@
+package com.org.wf.api.repository.inmemory;
+
+import com.org.wf.api.domain.Workflow;
+import com.org.wf.api.repository.WorkflowRepository;
+import lombok.AccessLevel;
+import lombok.experimental.FieldDefaults;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Repository
+public class InMemoryWorkflowRepository implements WorkflowRepository {
+
+    ConcurrentHashMap<UUID, Workflow> workflows = new ConcurrentHashMap<>();
+
+    @Override
+    public Workflow save(Workflow workflow) {
+        workflows.put(workflow.getId(), workflow);
+        return workflows.get(workflow.getId());
+    }
+
+    @Override
+    public Workflow findById(UUID id) {
+        return workflows.get(id);
+    }
+
+    @Override
+    public List<Workflow> findAll() {
+        return workflows.values().stream().toList();
+    }
+}

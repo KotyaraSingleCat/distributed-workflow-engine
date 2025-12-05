@@ -5,13 +5,10 @@
     <option name="linkedExternalProjectsSettings">
       <GradleProjectSettings>
         <option name="externalProjectPath" value="$PROJECT_DIR$/wf-api" />
-        <option name="gradleJvm" value="23" />
+        <option name="gradleJvm" value="openjdk-25" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$/wf-api" />
-            <option value="$PROJECT_DIR$/wf-api/wf-api" />
-            <option value="$PROJECT_DIR$/wf-api/wf-domain" />
-            <option value="$PROJECT_DIR$/wf-api/wf-infrastructure" />
           </set>
         </option>
       </GradleProjectSettings>
