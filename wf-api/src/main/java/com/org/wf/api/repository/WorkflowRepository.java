@@ -6,7 +6,10 @@ import java.util.List;
 import java.util.UUID;
 
 public interface WorkflowRepository {
+
     Workflow save(Workflow workflow);
+
     Workflow findById(UUID id);
+
     List<Workflow> findAll();
 }

@@ -6,16 +6,23 @@ import com.org.wf.api.dto.CreateTaskRequest;
 import com.org.wf.api.dto.CreateWorkflowRequest;
 import com.org.wf.api.dto.WorkflowDto;
 import com.org.wf.api.exception.WorkflowNotFoundException;
+import com.org.wf.api.kafka.events.TaskAdded;
+import com.org.wf.api.kafka.events.WorkflowCreated;
+import com.org.wf.api.kafka.events.WorkflowStarted;
 import com.org.wf.api.mapper.WorkflowMapper;
 import com.org.wf.api.repository.TaskRepository;
 import com.org.wf.api.repository.WorkflowRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.UUID;
 
+@Transactional(readOnly = true)
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Service
@@ -27,8 +34,18 @@ public class WorkflowService {
 
     WorkflowMapper workflowMapper;
 
+    DagValidator validator;
+
+    ApplicationEventPublisher publisher;
+
+    @Transactional
     public WorkflowDto createWorkflow(CreateWorkflowRequest request){
         Workflow workflow = workflowRepository.save(new Workflow(request.name()));
+        publisher.publishEvent(new WorkflowCreated(
+                workflow.getId(),
+                workflow.getName(),
+                Instant.now()
+        ));
         return workflowMapper.toDto(workflow);
     }
 
@@ -40,6 +57,7 @@ public class WorkflowService {
         return workflowMapper.toDto(workflow);
     }
 
+    @Transactional
     public WorkflowDto createTask(UUID workflowId, CreateTaskRequest request) {
         Workflow workflow = workflowRepository.findById(workflowId);
         if (workflow == null) {
@@ -48,15 +66,25 @@ public class WorkflowService {
         Task task = taskRepository.save(new Task(workflowId, request.type(), request.dependencies(), request.payload()));
         workflow.addTask(task);
         workflowRepository.save(workflow);
+        publisher.publishEvent(new TaskAdded(
+                workflowId,
+                task.getId(),
+                task.getType(),
+                Instant.now()
+        ));
         return workflowMapper.toDto(workflow);
     }
 
+    @Transactional
     public void runWorkflow(UUID workflowId) {
         Workflow workflow = workflowRepository.findById(workflowId);
         if (workflow == null) {
             throw new WorkflowNotFoundException(String.format("Workflow %s not found. Task cannot be run", workflowId));
         }
+        validator.validate(workflow);
         workflow.startWorkflow();
         workflowRepository.save(workflow);
+
+        publisher.publishEvent(new WorkflowStarted(workflowId, Instant.now()));
     }
 }

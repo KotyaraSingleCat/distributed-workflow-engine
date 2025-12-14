@@ -1,6 +1,7 @@
 package com.org.wf.api.handler;
 
 import com.org.wf.api.dto.ErrorDto;
+import com.org.wf.api.exception.InvalidWorkflowStructureException;
 import com.org.wf.api.exception.WorkflowCannotRunException;
 import com.org.wf.api.exception.WorkflowNotFoundException;
 import org.springframework.http.ResponseEntity;
@@ -24,5 +25,10 @@ public class WorkflowHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorDto> handleMethodArgumentNotValidException(MethodArgumentNotValidException ex) {
         return ResponseEntity.status(400).body(new ErrorDto("VALIDATION_ERROR", ex.getMessage()));
+    }
+
+    @ExceptionHandler(InvalidWorkflowStructureException.class)
+    public ResponseEntity<ErrorDto> handleInvalidWorkflowStructureException(InvalidWorkflowStructureException ex) {
+        return ResponseEntity.status(409).body(new ErrorDto("VALIDATION_ERROR", ex.getMessage()));
     }
 }

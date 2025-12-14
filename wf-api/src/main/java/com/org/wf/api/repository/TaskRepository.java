@@ -6,7 +6,10 @@ import java.util.List;
 import java.util.UUID;
 
 public interface TaskRepository {
+
     Task save(Task task);
+
     List<Task> findByWorkflowId(UUID id);
+
     Task findById(UUID id);
 }

@@ -3,15 +3,15 @@ package com.org.wf.api.repository.inmemory;
 import com.org.wf.api.domain.Task;
 import com.org.wf.api.repository.TaskRepository;
 import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-@RequiredArgsConstructor
+@Profile("dev")
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Repository
 public class InMemoryTaskRepository implements TaskRepository {

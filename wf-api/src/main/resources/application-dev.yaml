@@ -5,3 +5,12 @@ springdoc:
 
   pathsToMatch:
     - '/v1/**'
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/wf
+    username: admin
+    password: password
+
+  kafka:
+    bootstrap-servers: localhost:9092
