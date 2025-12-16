@@ -1,5 +1,6 @@
 package com.org.wf.api.dto;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.validation.constraints.NotBlank;
 
 import java.util.List;
@@ -9,6 +10,6 @@ public record CreateTaskRequest(
         @NotBlank
         String type,
         List<UUID> dependencies,
-        String payload
+        JsonNode payload
 ) {
 }

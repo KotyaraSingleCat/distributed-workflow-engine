@@ -6,7 +6,8 @@ import com.org.wf.api.entity.WorkflowEntity;
 import org.mapstruct.Mapper;
 
 @Mapper(
-        componentModel = "spring"
+        componentModel = "spring",
+        uses = { TaskMapper.class }
 )
 public interface WorkflowMapper {
 

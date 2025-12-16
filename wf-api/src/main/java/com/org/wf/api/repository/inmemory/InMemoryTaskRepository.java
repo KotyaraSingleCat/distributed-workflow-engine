@@ -20,8 +20,10 @@ public class InMemoryTaskRepository implements TaskRepository {
 
     @Override
     public Task save(Task task) {
-        tasks.put(task.getId(), task);
-        return tasks.get(task.getId());
+        var id = generateId();
+        task.setId(id);
+        tasks.put(id, task);
+        return tasks.get(id);
     }
 
     @Override
@@ -32,5 +34,9 @@ public class InMemoryTaskRepository implements TaskRepository {
     @Override
     public Task findById(UUID id) {
         return tasks.get(id);
+    }
+
+    private UUID generateId() {
+        return UUID.randomUUID();
     }
 }

@@ -23,7 +23,6 @@ public class Workflow {
     Instant updatedAt;
 
     public Workflow(String name) {
-        this.id = UUID.randomUUID();
         this.name = name;
         this.status = WorkflowStatus.DRAFT;
         this.tasks = new ArrayList<>();

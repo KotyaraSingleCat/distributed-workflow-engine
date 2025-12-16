@@ -20,8 +20,10 @@ public class InMemoryWorkflowRepository implements WorkflowRepository {
 
     @Override
     public Workflow save(Workflow workflow) {
-        workflows.put(workflow.getId(), workflow);
-        return workflows.get(workflow.getId());
+        var id = generateId();
+        workflow.setId(id);
+        workflows.put(id, workflow);
+        return workflows.get(id);
     }
 
     @Override
@@ -32,5 +34,9 @@ public class InMemoryWorkflowRepository implements WorkflowRepository {
     @Override
     public List<Workflow> findAll() {
         return workflows.values().stream().toList();
+    }
+
+    private UUID generateId() {
+        return UUID.randomUUID();
     }
 }

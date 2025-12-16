@@ -1,5 +1,8 @@
 package com.org.wf.api.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.org.wf.api.domain.Task;
 import com.org.wf.api.domain.TaskStatus;
 import com.org.wf.api.domain.Workflow;
@@ -8,6 +11,7 @@ import com.org.wf.api.dto.CreateTaskRequest;
 import com.org.wf.api.dto.CreateWorkflowRequest;
 import com.org.wf.api.dto.TaskDto;
 import com.org.wf.api.dto.WorkflowDto;
+import com.org.wf.api.entity.WorkflowEntity;
 import com.org.wf.api.exception.WorkflowCannotRunException;
 import com.org.wf.api.exception.WorkflowNotFoundException;
 import com.org.wf.api.mapper.WorkflowMapper;
@@ -17,12 +21,14 @@ import com.org.wf.api.repository.inmemory.InMemoryTaskRepository;
 import com.org.wf.api.repository.inmemory.InMemoryWorkflowRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
 
 public class WorkflowServiceTest {
 
@@ -36,8 +42,10 @@ public class WorkflowServiceTest {
         workflowRepository = new InMemoryWorkflowRepository();
         taskRepository = new InMemoryTaskRepository();
         mapper = new FakeWorkflowMapper();
+        DagValidator dagValidator = mock(DagValidator.class);
+        ApplicationEventPublisher publisher = mock(ApplicationEventPublisher.class);
 
-        service = new WorkflowService(workflowRepository, taskRepository, mapper);
+        service = new WorkflowService(workflowRepository, taskRepository, mapper, dagValidator, publisher);
     }
 
     static class FakeWorkflowMapper implements WorkflowMapper {
@@ -86,6 +94,16 @@ public class WorkflowServiceTest {
             wf.setUpdatedAt(dto.updatedAt());
             return wf;
         }
+
+        @Override
+        public Workflow toDomain(WorkflowEntity entity) {
+            return null;
+        }
+
+        @Override
+        public WorkflowEntity toEntity(Workflow workflow) {
+            return null;
+        }
     }
 
 
@@ -107,10 +125,12 @@ public class WorkflowServiceTest {
     }
 
     @Test
-    void createTask() {
+    void createTask() throws JsonProcessingException {
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode payload = mapper.readTree("\"payload\"");
         CreateWorkflowRequest request = new CreateWorkflowRequest("test");
         WorkflowDto newWorkflow = service.createWorkflow(request);
-        service.createTask(newWorkflow.id(), new CreateTaskRequest("Json scripts", List.of(), "payload"));
+        service.createTask(newWorkflow.id(), new CreateTaskRequest("Json scripts", List.of(), payload));
         List<Task> tasks = taskRepository.findByWorkflowId(newWorkflow.id());
         assertEquals(1, tasks.size());
     }
@@ -125,9 +145,11 @@ public class WorkflowServiceTest {
     }
 
     @Test
-    void workflowNotFound() {
+    void workflowNotFound() throws JsonProcessingException {
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode payload = mapper.readTree("\"payload\"");
         assertThrows(WorkflowNotFoundException.class, () -> service.runWorkflow(UUID.randomUUID()));
-        assertThrows(WorkflowNotFoundException.class, () -> service.createTask(UUID.randomUUID(), new CreateTaskRequest("Json scripts", List.of(), "payload")));
+        assertThrows(WorkflowNotFoundException.class, () -> service.createTask(UUID.randomUUID(), new CreateTaskRequest("Json scripts", List.of(), payload)));
         assertThrows(WorkflowNotFoundException.class, () -> service.getWorkflow(UUID.randomUUID()));
     }
 

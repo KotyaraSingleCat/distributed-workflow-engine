@@ -1,5 +1,6 @@
 package com.org.wf.api.domain;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.org.wf.api.mapper.Default;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -17,10 +18,9 @@ public class Task {
     String type;
     TaskStatus status;
     List<UUID> dependencies;
-    String payload;
+    JsonNode payload;
 
-    public Task(UUID workflowId, String type, List<UUID> dependencies, String payload) {
-        this.id = UUID.randomUUID();
+    public Task(UUID workflowId, String type, List<UUID> dependencies, JsonNode payload) {
         this.workflowId = workflowId;
         this.type = type;
         this.payload = payload;
@@ -29,7 +29,7 @@ public class Task {
     }
 
     @Default
-    public Task(UUID id, UUID workflowId, String type, TaskStatus status, List<UUID> dependencies, String payload) {
+    public Task(UUID id, UUID workflowId, String type, TaskStatus status, List<UUID> dependencies, JsonNode payload) {
         this.id = id;
         this.workflowId = workflowId;
         this.type = type;

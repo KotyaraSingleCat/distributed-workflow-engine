@@ -1,5 +1,7 @@
 package com.org.wf.api.dto;
 
+import com.fasterxml.jackson.databind.JsonNode;
+
 import java.util.List;
 import java.util.UUID;
 
@@ -9,6 +11,6 @@ public record TaskDto(
         String type,
         String status,
         List<UUID>dependencies,
-        String payload
+        JsonNode payload
 ) {
 }

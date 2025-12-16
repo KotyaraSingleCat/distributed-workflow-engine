@@ -1,5 +1,8 @@
 package com.org.wf.api.domain;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.org.wf.api.exception.WorkflowCannotRunException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,9 +18,11 @@ public class WorkflowTest {
     Task task;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws JsonProcessingException {
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode payload = mapper.readTree("\"payload\"");
         wf = new Workflow("test");
-        task = new Task(wf.getId(), "Json scripts", List.of(), "pay");
+        task = new Task(wf.getId(), "Json scripts", List.of(), payload);
     }
 
     @Test

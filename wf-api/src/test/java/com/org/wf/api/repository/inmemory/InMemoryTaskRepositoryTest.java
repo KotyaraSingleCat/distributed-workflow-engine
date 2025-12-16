@@ -1,11 +1,15 @@
 package com.org.wf.api.repository.inmemory;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.org.wf.api.domain.Task;
 import com.org.wf.api.domain.Workflow;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -16,10 +20,13 @@ public class InMemoryTaskRepositoryTest {
     Task task;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws JsonProcessingException {
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode payload = mapper.readTree("\"payload\"");
         inMemoryTaskRepository = new InMemoryTaskRepository();
         wf = new Workflow("test");
-        task = new Task(wf.getId(), "Json scripts", List.of(), "pay");
+        wf.setId(UUID.randomUUID());
+        task = new Task(wf.getId(), "Json scripts", List.of(), payload);
     }
 
     @Test
@@ -37,8 +44,8 @@ public class InMemoryTaskRepositoryTest {
 
     @Test
     void findById() {
-        inMemoryTaskRepository.save(task);
-        Task taskResult = inMemoryTaskRepository.findById(task.getId());
+        Task result = inMemoryTaskRepository.save(task);
+        Task taskResult = inMemoryTaskRepository.findById(result.getId());
         assertEquals(task, taskResult);
     }
 }

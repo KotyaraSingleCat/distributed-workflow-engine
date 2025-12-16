@@ -2,20 +2,26 @@ package com.org.wf.api.entity;
 
 import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.hibernate.annotations.UuidGenerator;
 
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+@Setter
+@Getter
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Entity
 @Table(name = "workflows")
 public class WorkflowEntity {
 
     @Id
-    @Column(name = "id")
+    @UuidGenerator
+    @Column(name = "id", nullable = false, updatable = false)
     UUID id;
 
     @Column(name = "name", nullable = false)

@@ -1,20 +1,29 @@
 package com.org.wf.api.entity;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.UuidGenerator;
+import org.hibernate.type.SqlTypes;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+@Setter
+@Getter
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Entity
 @Table(name = "tasks")
 public class TaskEntity {
 
     @Id
-    @Column(name = "id")
+    @UuidGenerator
+    @Column(name = "id", nullable = false, updatable = false)
     UUID id;
 
     @ManyToOne(optional = false)
@@ -27,14 +36,14 @@ public class TaskEntity {
     @Column(name = "status", nullable = false)
     String status;
 
-    @ManyToMany
-    @JoinTable(
-            name = "task_dependencies",
-            joinColumns = @JoinColumn(name = "task_id"),
-            inverseJoinColumns = @JoinColumn(name = "depends_on_task_id")
+    @OneToMany(
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
     )
-    List<TaskEntity> dependencies = new ArrayList<>();
+    @JoinColumn(name = "task_id")
+    List<TaskDependencyEntity> dependencies = new ArrayList<>();
 
-    @Column(name = "payload")
-    String payload;
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "payload", columnDefinition = "jsonb")
+    JsonNode payload;
 }
