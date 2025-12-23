@@ -6,8 +6,6 @@ import com.org.wf.api.entity.TaskDependencyId;
 import com.org.wf.api.entity.TaskEntity;
 import org.mapstruct.*;
 
-import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 
 @Mapper(
@@ -15,46 +13,33 @@ import java.util.UUID;
 )
 public interface TaskMapper {
 
-    @Mapping(target = "dependencies", source = "dependencies", qualifiedByName = "depEntitiesToUuids")
+    @Mapping(target = "workflowId", source = "workflow.id")
+    @Mapping(target = "dependencies", source = "dependencies")
     Task toDomain(TaskEntity entity);
 
+    @Mapping(target = "workflow", ignore = true)
     @Mapping(target = "dependencies", ignore = true)
     TaskEntity toEntity(Task task);
 
+    default UUID map(TaskDependencyEntity e) {
+        return e.getId().getDependsOnTaskId();
+    }
+
     @AfterMapping
-    default void fillDependencies(Task domain, @MappingTarget TaskEntity entity) {
-        entity.setDependencies(uuidsToDepEntities(domain.getId(), domain.getDependencies()));
-    }
+    default void mapDeps(Task task, @MappingTarget TaskEntity entity) {
+        entity.getDependencies().clear();
 
-    @Named("depEntitiesToUuids")
-    default List<UUID> depEntitiesToUuids(List<TaskDependencyEntity> deps) {
-        if (deps == null) return List.of();
-        return deps.stream()
-                .map(TaskDependencyEntity::getId)
-                .filter(Objects::nonNull)
-                .map(TaskDependencyId::getDependsOnTaskId)
-                .filter(Objects::nonNull)
-                .toList();
-    }
-
-    default List<TaskDependencyEntity> uuidsToDepEntities(UUID taskId, List<UUID> dependsOnIds) {
-        if (dependsOnIds == null || dependsOnIds.isEmpty()) return List.of();
-        if (taskId == null) {
-            throw new IllegalStateException("Task id must be set before mapping dependencies");
+        if (task.getDependencies() == null || task.getDependencies().isEmpty()) {
+            return;
         }
 
-        return dependsOnIds.stream()
-                .filter(Objects::nonNull)
-                .distinct()
-                .map(dependsOn -> {
-                    TaskDependencyId id = new TaskDependencyId();
-                    id.setTaskId(taskId);
-                    id.setDependsOnTaskId(dependsOn);
+        for (UUID dependsOnId : task.getDependencies()) {
+            TaskDependencyEntity dep = new TaskDependencyEntity();
+            dep.setTask(entity);
 
-                    TaskDependencyEntity e = new TaskDependencyEntity();
-                    e.setId(id);
-                    return e;
-                })
-                .toList();
+            dep.getId().setDependsOnTaskId(dependsOnId);
+
+            entity.getDependencies().add(dep);
+        }
     }
 }

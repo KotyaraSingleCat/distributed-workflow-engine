@@ -63,5 +63,5 @@ public interface WorkflowApi {
             }
     )
     @PostMapping("/{workflowId}/run")
-    void runWorkflow(@PathVariable UUID workflowId);
+    WorkflowDto runWorkflow(@PathVariable UUID workflowId);
 }

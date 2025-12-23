@@ -10,69 +10,64 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class DagValidator {
 
-    TaskRepository taskRepository;
-
     public void validate(Workflow workflow) {
+        List<Task> tasks = workflow.getTasks();
+        if (tasks == null) return;
+
+        Map<UUID, Task> byId = new HashMap<>();
+        for (Task t : tasks) {
+            if (t == null) continue;
+            if (t.getId() == null) {
+                throw new InvalidWorkflowStructureException("Task id is null");
+            }
+            byId.put(t.getId(), t);
+        }
 
         Set<UUID> visited = new HashSet<>();
         Set<UUID> inPath = new HashSet<>();
 
-        List<Task> tasks = workflow.getTasks();
-
-        for (Task task : tasks) {
-            if (task == null) continue;
-
-            if (!visited.contains(task.getId())) {
-                dfs(task, visited, inPath);
+        for (UUID id : byId.keySet()) {
+            if (!visited.contains(id)) {
+                dfs(id, byId, visited, inPath);
             }
         }
     }
 
-    private void dfs(Task task, Set<UUID> visited, Set<UUID> inPath) {
-        UUID taskId = task.getId();
-        if (taskId == null) {
-            throw new IllegalStateException("Task id is null");
-        }
+    private void dfs(UUID taskId,
+                     Map<UUID, Task> byId,
+                     Set<UUID> visited,
+                     Set<UUID> inPath) {
 
         if (inPath.contains(taskId)) {
             throw new InvalidWorkflowStructureException("Cyclic dependency detected at task " + taskId);
         }
-
-        if (visited.contains(taskId)) {
-            return;
-        }
+        if (visited.contains(taskId)) return;
 
         inPath.add(taskId);
 
+        Task task = byId.get(taskId);
         List<UUID> deps = task.getDependencies();
         if (deps != null) {
             for (UUID depId : deps) {
                 if (depId == null) {
-                    throw new IllegalStateException("Dependency id is null for task " + taskId);
+                    throw new InvalidWorkflowStructureException("Dependency id is null for task " + taskId);
                 }
-
-                Task depTask = taskRepository.findById(depId);
+                Task depTask = byId.get(depId);
                 if (depTask == null) {
-
                     throw new InvalidWorkflowStructureException(
-                            "Dependency task " + depId + " not found (referenced by task " + taskId + ")"
+                            "Dependency task " + depId + " not found inside workflow (referenced by " + taskId + ")"
                     );
                 }
-
-                dfs(depTask, visited, inPath);
+                dfs(depId, byId, visited, inPath);
             }
         }
-
 
         inPath.remove(taskId);
         visited.add(taskId);

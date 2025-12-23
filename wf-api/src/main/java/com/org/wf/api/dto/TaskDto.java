@@ -10,7 +10,7 @@ public record TaskDto(
         UUID workflowId,
         String type,
         String status,
-        List<UUID>dependencies,
+        List<UUID> dependencies,
         JsonNode payload
 ) {
 }

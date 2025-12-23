@@ -1,8 +1,6 @@
 package com.org.wf.api.entity;
 
-import jakarta.persistence.EmbeddedId;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -13,5 +11,10 @@ import lombok.Setter;
 public class TaskDependencyEntity {
 
     @EmbeddedId
-    TaskDependencyId id;
+    TaskDependencyId id = new TaskDependencyId();
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @MapsId("taskId")
+    @JoinColumn(name = "task_id", nullable = false)
+    TaskEntity task;
 }

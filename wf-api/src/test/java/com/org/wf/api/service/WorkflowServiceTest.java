@@ -34,18 +34,16 @@ public class WorkflowServiceTest {
 
     private WorkflowService service;
     private WorkflowRepository workflowRepository;
-    private TaskRepository taskRepository;
     private WorkflowMapper mapper;
 
     @BeforeEach
     void setUp() {
         workflowRepository = new InMemoryWorkflowRepository();
-        taskRepository = new InMemoryTaskRepository();
         mapper = new FakeWorkflowMapper();
         DagValidator dagValidator = mock(DagValidator.class);
         ApplicationEventPublisher publisher = mock(ApplicationEventPublisher.class);
 
-        service = new WorkflowService(workflowRepository, taskRepository, mapper, dagValidator, publisher);
+        service = new WorkflowService(workflowRepository, mapper, dagValidator, publisher);
     }
 
     static class FakeWorkflowMapper implements WorkflowMapper {
@@ -104,6 +102,9 @@ public class WorkflowServiceTest {
         public WorkflowEntity toEntity(Workflow workflow) {
             return null;
         }
+
+        @Override
+        public void updateEntity(Workflow src, WorkflowEntity dst) {}
     }
 
 
@@ -130,9 +131,8 @@ public class WorkflowServiceTest {
         JsonNode payload = mapper.readTree("\"payload\"");
         CreateWorkflowRequest request = new CreateWorkflowRequest("test");
         WorkflowDto newWorkflow = service.createWorkflow(request);
-        service.createTask(newWorkflow.id(), new CreateTaskRequest("Json scripts", List.of(), payload));
-        List<Task> tasks = taskRepository.findByWorkflowId(newWorkflow.id());
-        assertEquals(1, tasks.size());
+        newWorkflow = service.createTask(newWorkflow.id(), new CreateTaskRequest("Json scripts", List.of(), payload));
+        assertEquals(1, newWorkflow.tasks().size());
     }
 
     @Test

@@ -12,6 +12,16 @@
           </set>
         </option>
       </GradleProjectSettings>
+      <GradleProjectSettings>
+        <option name="externalProjectPath" value="$PROJECT_DIR$/wf-scheduler" />
+        <option name="gradleHome" value="" />
+        <option name="gradleJvm" value="openjdk-25" />
+        <option name="modules">
+          <set>
+            <option value="$PROJECT_DIR$/wf-scheduler" />
+          </set>
+        </option>
+      </GradleProjectSettings>
     </option>
   </component>
 </project>

@@ -30,8 +30,17 @@ public class WorkflowEntity {
     @Column(name = "status", nullable = false)
     String status;
 
-    @OneToMany(mappedBy = "workflow")
+    @OneToMany(
+            mappedBy = "workflow",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
     List<TaskEntity> tasks = new ArrayList<>();
+
+    public void addTask(TaskEntity task) {
+        tasks.add(task);
+        task.setWorkflow(this);
+    }
 
     @Column(name = "created_at", nullable = false)
     Instant createdAt;

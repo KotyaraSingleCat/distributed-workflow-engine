@@ -36,11 +36,7 @@ public class TaskEntity {
     @Column(name = "status", nullable = false)
     String status;
 
-    @OneToMany(
-            cascade = CascadeType.ALL,
-            orphanRemoval = true
-    )
-    @JoinColumn(name = "task_id")
+    @OneToMany(mappedBy = "task", cascade = CascadeType.ALL, orphanRemoval = true)
     List<TaskDependencyEntity> dependencies = new ArrayList<>();
 
     @JdbcTypeCode(SqlTypes.JSON)

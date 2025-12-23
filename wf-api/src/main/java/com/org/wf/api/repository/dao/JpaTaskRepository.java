@@ -2,8 +2,10 @@ package com.org.wf.api.repository.dao;
 
 import com.org.wf.api.domain.Task;
 import com.org.wf.api.entity.TaskEntity;
+import com.org.wf.api.entity.WorkflowEntity;
 import com.org.wf.api.mapper.TaskMapper;
 import com.org.wf.api.repository.TaskRepository;
+import jakarta.persistence.EntityManager;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -21,11 +23,17 @@ public class JpaTaskRepository implements TaskRepository {
 
     CrudTaskRepository crudTaskRepository;
 
+    EntityManager em;
+
     TaskMapper mapper;
 
     @Override
     public Task save(Task task) {
-        TaskEntity result = crudTaskRepository.save(mapper.toEntity(task));
+        TaskEntity entity = mapper.toEntity(task);
+        entity.setWorkflow(
+                em.getReference(WorkflowEntity.class, task.getWorkflowId())
+        );
+        TaskEntity result = crudTaskRepository.save(entity);
         return mapper.toDomain(result);
     }
 

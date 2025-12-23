@@ -40,7 +40,7 @@ public class WorkflowController implements WorkflowApi{
     }
 
     @Override
-    public void runWorkflow(UUID workflowId) {
-        service.runWorkflow(workflowId);
+    public WorkflowDto runWorkflow(UUID workflowId) {
+        return service.runWorkflow(workflowId);
     }
 }

@@ -10,7 +10,6 @@ import com.org.wf.api.kafka.events.TaskAdded;
 import com.org.wf.api.kafka.events.WorkflowCreated;
 import com.org.wf.api.kafka.events.WorkflowStarted;
 import com.org.wf.api.mapper.WorkflowMapper;
-import com.org.wf.api.repository.TaskRepository;
 import com.org.wf.api.repository.WorkflowRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -29,8 +28,6 @@ import java.util.UUID;
 public class WorkflowService {
 
     WorkflowRepository workflowRepository;
-
-    TaskRepository taskRepository;
 
     WorkflowMapper workflowMapper;
 
@@ -63,28 +60,29 @@ public class WorkflowService {
         if (workflow == null) {
             throw new WorkflowNotFoundException(String.format("Workflow %s not found. Task cannot be create", workflowId));
         }
-        Task task = taskRepository.save(new Task(workflowId, request.type(), request.dependencies(), request.payload()));
+        Task task = new Task(workflowId, request.type(), request.dependencies(), request.payload());
         workflow.addTask(task);
-        workflowRepository.save(workflow);
+        Workflow result = workflowRepository.save(workflow);
         publisher.publishEvent(new TaskAdded(
                 workflowId,
                 task.getId(),
                 task.getType(),
                 Instant.now()
         ));
-        return workflowMapper.toDto(workflow);
+        return workflowMapper.toDto(result);
     }
 
     @Transactional
-    public void runWorkflow(UUID workflowId) {
+    public WorkflowDto runWorkflow(UUID workflowId) {
         Workflow workflow = workflowRepository.findById(workflowId);
         if (workflow == null) {
             throw new WorkflowNotFoundException(String.format("Workflow %s not found. Task cannot be run", workflowId));
         }
         validator.validate(workflow);
         workflow.startWorkflow();
-        workflowRepository.save(workflow);
+        Workflow result = workflowRepository.save(workflow);
 
         publisher.publishEvent(new WorkflowStarted(workflowId, Instant.now()));
+        return workflowMapper.toDto(result);
     }
 }
