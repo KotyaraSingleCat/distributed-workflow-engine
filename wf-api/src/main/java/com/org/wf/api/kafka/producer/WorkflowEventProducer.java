@@ -22,18 +22,18 @@ public class WorkflowEventProducer implements EventPublisher {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     @Override
     public void createWorkflow(WorkflowCreated event) {
-        kafkaTemplate.send("wf.events", event);
+        kafkaTemplate.send("workflow.events", event.workflowId().toString(), event);
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     @Override
     public void createTask(TaskAdded event) {
-        kafkaTemplate.send("wf.events", event);
+        kafkaTemplate.send("workflow.events", event.workflowId().toString(), event);
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     @Override
     public void runWorkflow(WorkflowStarted event) {
-        kafkaTemplate.send("wf.events", event);
+        kafkaTemplate.send("workflow.events", event.workflowId().toString(), event);
     }
 }

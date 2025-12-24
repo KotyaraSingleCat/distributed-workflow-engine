@@ -67,6 +67,7 @@ public class WorkflowService {
                 workflowId,
                 task.getId(),
                 task.getType(),
+                task.getDependencies(),
                 Instant.now()
         ));
         return workflowMapper.toDto(result);
