@@ -32,7 +32,7 @@ public class WorkflowStore {
     }
 
     public void taskAdded(TaskAdded event) {
-        if (!store.containsKey(event.workflowId())) {
+        if (!isStoreContainsWorkflow(event.workflowId())) {
             workflowCreated(event.workflowId());
         }
 
@@ -41,13 +41,19 @@ public class WorkflowStore {
     }
 
     public void workflowStarted(UUID workflowId) {
-        if (store.containsKey(workflowId)) {
+        if (isStoreContainsWorkflow(workflowId)) {
             WorkflowState state = store.get(workflowId);
             state.setStatus(WorkflowStatus.STARTED);
             state.getTasks().values().forEach(node -> {
-                if(node.getDependsOn().isEmpty())
+                if(node.getDependsOn().isEmpty() && node.getState() == TaskState.NEW) {
                     producer.scheduleTask(new TaskScheduled(workflowId, node.getTaskId(), Instant.now(), 1));
+                    node.setState(TaskState.SCHEDULED);
+                }
             });
         }
+    }
+
+    public boolean isStoreContainsWorkflow(UUID workflowId) {
+        return store.containsKey(workflowId);
     }
 }
