@@ -1,0 +1,51 @@
+plugins {
+    id 'org.springframework.boot' version '3.5.8' apply false
+    id 'io.spring.dependency-management' version '1.1.7' apply false
+    id 'org.springdoc.openapi-gradle-plugin' version '1.9.0' apply false
+}
+
+ext {
+    testcontainersVersion = '2.0.2'
+}
+
+allprojects {
+    group = 'com.org'
+    version = '0.0.1-SNAPSHOT'
+
+    repositories {
+        mavenCentral()
+    }
+}
+
+subprojects {
+    apply plugin: 'java'
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(25)
+        }
+    }
+
+    configurations {
+        compileOnly {
+            extendsFrom annotationProcessor
+        }
+    }
+
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
+        systemProperty "user.timezone", "UTC"
+    }
+
+    dependencies {
+        testImplementation platform("org.testcontainers:testcontainers-bom:${testcontainersVersion}")
+        testImplementation "org.testcontainers:junit-jupiter"
+
+        testImplementation "org.testcontainers:postgresql"
+        testImplementation "org.testcontainers:kafka"
+    }
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}

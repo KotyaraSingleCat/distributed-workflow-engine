@@ -42,3 +42,8 @@ out/
 # macOS
 .DS_Store
 **/.DS_Store
+
+# Gradle wrapper only at root
+**/gradlew
+**/gradlew.bat
+**/gradle/wrapper

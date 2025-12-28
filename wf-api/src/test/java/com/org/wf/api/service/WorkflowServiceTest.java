@@ -160,4 +160,16 @@ public class WorkflowServiceTest {
         service.runWorkflow(newWorkflow.id());
         assertThrows(WorkflowCannotRunException.class, () -> service.runWorkflow(newWorkflow.id()));
     }
+
+    void createTask_shouldValidateDag() {
+
+    }
+
+    void createTask_cycle_shouldThrowInvalidWorkflowStructureException() {
+
+    }
+
+    void runWorkflow_shouldPublishWorkflowStartedEvent() {
+
+    }
 }

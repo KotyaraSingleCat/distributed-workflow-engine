@@ -1,3 +1,7 @@
 spring:
   flyway:
-    enabled: false
+    enabled: true
+
+  jpa:
+    properties:
+      hibernate.jdbc.time_zone: UTC

@@ -16,6 +16,10 @@ spring:
       spring.json.use.type.headers: true
       spring.json.add.type.headers: false
 
+  jpa:
+    properties:
+      hibernate.jdbc.time_zone: UTC
+
 logging:
   level:
     db: DEBUG
