@@ -1,0 +1,31 @@
+package com.org.wf.worker.kafka.consumer;
+
+import com.org.wf.worker.kafka.events.EventEnvelope;
+import com.org.wf.worker.kafka.events.TaskScheduled;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.ObjectMapper;
+
+@Slf4j
+@Component
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class WorkerEventConsumer {
+
+    ObjectMapper objectMapper;
+
+    @KafkaListener(
+            topics = "task.events",
+            groupId = "wf-worker"
+    )
+    public void processEvent(String message) {
+        log.info("Event published! {}", message);
+        EventEnvelope event = objectMapper.readValue(message, EventEnvelope.class);
+        TaskScheduled taskScheduled = objectMapper.treeToValue(event.event(), TaskScheduled.class);
+        log.info("Task scheduled! workflowId: {}, taskId: {}, scheduledAt: {}", taskScheduled.workflowId(), taskScheduled.taskId(), taskScheduled.scheduledAt());
+    }
+}
