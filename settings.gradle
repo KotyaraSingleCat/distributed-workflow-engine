@@ -2,3 +2,4 @@ rootProject.name = 'distributed-workflow-engine'
 
 include 'wf-api'
 include 'wf-scheduler'
+include 'wf-worker'

@@ -10,6 +10,25 @@ services:
       - "8080:8080"
     environment:
       SPRING_PROFILES_ACTIVE: prod
+
+  wf-scheduler:
+    build:
+      context: .
+      dockerfile: ./wf-scheduler/Dockerfile
+    image: wf-scheduler:latest
+    container_name: wf-scheduler
+    ports:
+      - "8081:8081"
+
+  wf-worker:
+    build:
+      context: .
+      dockerfile: ./wf-worker/Dockerfile
+    image: wf-worker:latest
+    container_name: wf-worker
+    ports:
+      - "8082:8082"
+
   postgres:
     image: postgres:18.1
     container_name: postgres
