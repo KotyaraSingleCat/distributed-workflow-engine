@@ -33,4 +33,12 @@ public class JpaExecutionRepository implements ExecutionRepository {
         ExecutionEntity result = crudExecutionRepository.findById(id).orElse(null);
         return mapper.toDomain(result);
     }
+
+    @Override
+    public Execution findByWorkflowIdAndTaskIdAndWorkerId(UUID workflowId, UUID taskId, long workerId) {
+        ExecutionEntity e = crudExecutionRepository
+                .findByWorkflowIdAndTaskIdAndWorkerId(workflowId, taskId, workerId)
+                .orElse(null);
+        return mapper.toDomain(e);
+    }
 }

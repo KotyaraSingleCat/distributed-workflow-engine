@@ -10,6 +10,8 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.UUID;
+
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -20,11 +22,41 @@ public class ExecutionService {
 
     @Transactional
     public void startTask(TaskStarted task) {
-        executionRepository.save(new Execution());
+        Execution existing = executionRepository.findByWorkflowIdAndTaskIdAndWorkerId(
+                task.workflowId(), task.taskId(), task.workerId()
+        );
+
+        if (existing != null) {
+            return;
+        }
+
+        Execution e = new Execution();
+        e.setWorkflowId(task.workflowId());
+        e.setTaskId(task.taskId());
+        e.setStartedAt(task.startedAt());
+        e.setStatus("RUNNING");
+        e.setDetails(null);
+
+        executionRepository.save(e);
     }
 
     @Transactional
     public void finishTask(TaskFinished task) {
-        executionRepository.save(new Execution());
+        Execution e = executionRepository.findByWorkflowIdAndTaskIdAndWorkerId(
+                task.workflowId(), task.taskId(), task.workerId()
+        );
+
+        if (e == null) {
+            e = new Execution();
+            e.setWorkflowId(task.workflowId());
+            e.setTaskId(task.taskId());
+            e.setStartedAt(null);
+        }
+
+        e.setFinishedAt(task.finishedAt());
+        e.setStatus(task.status().name());
+        e.setDetails("");
+
+        executionRepository.save(e);
     }
 }

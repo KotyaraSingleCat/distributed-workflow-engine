@@ -9,4 +9,6 @@ public interface ExecutionRepository {
     Execution save(Execution execution);
 
     Execution findById(UUID id);
+
+    Execution findByWorkflowIdAndTaskIdAndWorkerId(UUID workflowId, UUID taskId, long workerId);
 }
