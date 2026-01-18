@@ -1,18 +1,21 @@
 package com.org.wf.api.service;
 
 import com.org.wf.api.domain.Task;
+import com.org.wf.api.domain.TaskStatus;
 import com.org.wf.api.domain.Workflow;
+import com.org.wf.api.domain.WorkflowStatus;
 import com.org.wf.api.dto.CreateTaskRequest;
 import com.org.wf.api.dto.CreateWorkflowRequest;
 import com.org.wf.api.dto.TaskDto;
 import com.org.wf.api.dto.WorkflowDto;
 import com.org.wf.api.exception.TaskNotFoundException;
 import com.org.wf.api.exception.WorkflowNotFoundException;
-import com.org.wf.api.kafka.events.TaskAdded;
-import com.org.wf.api.kafka.events.WorkflowCreated;
-import com.org.wf.api.kafka.events.WorkflowStarted;
+import com.org.wf.api.kafka.events.task.TaskAdded;
+import com.org.wf.api.kafka.events.workflow.WorkflowCreated;
+import com.org.wf.api.kafka.events.workflow.WorkflowStarted;
 import com.org.wf.api.mapper.TaskMapper;
 import com.org.wf.api.mapper.WorkflowMapper;
+import com.org.wf.api.repository.TaskRepository;
 import com.org.wf.api.repository.WorkflowRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +34,8 @@ import java.util.UUID;
 public class WorkflowService {
 
     WorkflowRepository workflowRepository;
+
+    TaskRepository taskRepository;
 
     WorkflowMapper workflowMapper;
 
@@ -105,7 +110,15 @@ public class WorkflowService {
         return taskMapper.toDto(task);
     }
 
-    public void updateTaskStatus() {
-
+    @Transactional
+    public void updateTaskStatus(UUID workflowId, UUID taskId, TaskStatus status) {
+        taskRepository.updateStatus(taskId, status);
+        if (TaskStatus.FAILED.equals(status)) {
+            workflowRepository.updateWorkflowStatus(workflowId, WorkflowStatus.FAILED);
+        }
+        boolean isAllTaskCompleted = workflowRepository.existsNotCompletedTasks(workflowId);
+        if(isAllTaskCompleted) {
+            workflowRepository.updateWorkflowStatus(workflowId, WorkflowStatus.COMPLETED);
+        }
     }
 }

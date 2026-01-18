@@ -2,6 +2,7 @@ package com.org.wf.api.repository.dao;
 
 import com.org.wf.api.domain.Task;
 import com.org.wf.api.domain.Workflow;
+import com.org.wf.api.domain.WorkflowStatus;
 import com.org.wf.api.entity.TaskEntity;
 import com.org.wf.api.entity.WorkflowEntity;
 import com.org.wf.api.exception.WorkflowNotFoundException;
@@ -26,8 +27,6 @@ import java.util.UUID;
 public class JpaWorkflowRepository implements WorkflowRepository {
 
     CrudWorkflowRepository crudWorkflowRepository;
-
-    EntityManager em;
 
     WorkflowMapper workflowMapper;
 
@@ -63,5 +62,15 @@ public class JpaWorkflowRepository implements WorkflowRepository {
         List<WorkflowEntity> result = new ArrayList<>();
         crudWorkflowRepository.findAll().forEach(result::add);
         return result.stream().map(workflowMapper::toDomain).toList();
+    }
+
+    @Override
+    public void updateWorkflowStatus(UUID id, WorkflowStatus status) {
+        crudWorkflowRepository.updateTaskStatus(id, status.name());
+    }
+
+    @Override
+    public boolean existsNotCompletedTasks(UUID id) {
+        return crudWorkflowRepository.existsNotCompletedTasks(id);
     }
 }

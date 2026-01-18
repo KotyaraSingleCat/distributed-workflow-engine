@@ -1,4 +1,4 @@
-package com.org.wf.api.kafka.events;
+package com.org.wf.api.kafka.events.task;
 
 import java.time.Instant;
 import java.util.UUID;

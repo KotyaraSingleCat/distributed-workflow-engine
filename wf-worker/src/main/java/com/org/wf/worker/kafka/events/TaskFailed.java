@@ -6,7 +6,7 @@ import java.util.UUID;
 public record TaskFailed(
         UUID workflowId,
         UUID taskId,
-        UUID workerId,
+        long workerId,
         Instant finishedAt,
         String errorMessage,
         String errorCode

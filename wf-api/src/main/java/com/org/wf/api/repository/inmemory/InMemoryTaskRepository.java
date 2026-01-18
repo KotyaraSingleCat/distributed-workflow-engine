@@ -1,6 +1,7 @@
 package com.org.wf.api.repository.inmemory;
 
 import com.org.wf.api.domain.Task;
+import com.org.wf.api.domain.TaskStatus;
 import com.org.wf.api.repository.TaskRepository;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
@@ -34,6 +35,11 @@ public class InMemoryTaskRepository implements TaskRepository {
     @Override
     public Task findById(UUID id) {
         return tasks.get(id);
+    }
+
+    @Override
+    public void updateStatus(UUID id, TaskStatus status) {
+        tasks.get(id).setStatus(status);
     }
 
     private UUID generateId() {

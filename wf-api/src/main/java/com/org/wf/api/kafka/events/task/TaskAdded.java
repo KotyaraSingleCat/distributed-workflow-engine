@@ -1,4 +1,4 @@
-package com.org.wf.api.kafka.events;
+package com.org.wf.api.kafka.events.task;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 

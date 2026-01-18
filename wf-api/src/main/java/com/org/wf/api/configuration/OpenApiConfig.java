@@ -1,5 +1,8 @@
 package com.org.wf.api.configuration;
 
+import com.org.wf.api.kafka.events.task.TaskAdded;
+import com.org.wf.api.kafka.events.workflow.WorkflowCreated;
+import com.org.wf.api.kafka.events.workflow.WorkflowStarted;
 import io.swagger.v3.core.converter.ModelConverters;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.Schema;
@@ -15,9 +18,9 @@ public class OpenApiConfig {
     @Bean
     public OpenApiCustomizer kafkaEventsOpenApi() {
         return openApi -> {
-            addSchema(openApi, com.org.wf.api.kafka.events.WorkflowCreated.class);
-            addSchema(openApi, com.org.wf.api.kafka.events.TaskAdded.class);
-            addSchema(openApi, com.org.wf.api.kafka.events.WorkflowStarted.class);
+            addSchema(openApi, WorkflowCreated.class);
+            addSchema(openApi, TaskAdded.class);
+            addSchema(openApi, WorkflowStarted.class);
         };
     }
 

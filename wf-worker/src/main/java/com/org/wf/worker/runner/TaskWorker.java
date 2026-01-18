@@ -3,6 +3,7 @@ package com.org.wf.worker.runner;
 import com.org.wf.worker.client.WfApiClient;
 import com.org.wf.worker.domain.TaskDto;
 import com.org.wf.worker.kafka.events.TaskCompleted;
+import com.org.wf.worker.kafka.events.TaskFailed;
 import com.org.wf.worker.kafka.events.TaskScheduled;
 import com.org.wf.worker.kafka.events.TaskStarted;
 import com.org.wf.worker.kafka.producer.WorkerEventProducer;
@@ -62,7 +63,7 @@ public class TaskWorker {
         producer.completeTask(new TaskCompleted(workflowId, taskId, workerId, Instant.now(), "Done"));
     }
 
-    private void publishFailedEvent() {
-
+    private void publishFailedEvent(UUID workflowId, UUID taskId, long workerId) {
+        producer.failTask(new TaskFailed(workflowId, taskId, workerId, Instant.now(), "Error", "404"));
     }
 }

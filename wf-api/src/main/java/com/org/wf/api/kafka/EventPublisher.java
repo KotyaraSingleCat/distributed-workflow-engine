@@ -1,8 +1,8 @@
 package com.org.wf.api.kafka;
 
-import com.org.wf.api.kafka.events.TaskAdded;
-import com.org.wf.api.kafka.events.WorkflowCreated;
-import com.org.wf.api.kafka.events.WorkflowStarted;
+import com.org.wf.api.kafka.events.task.TaskAdded;
+import com.org.wf.api.kafka.events.workflow.WorkflowCreated;
+import com.org.wf.api.kafka.events.workflow.WorkflowStarted;
 
 public interface EventPublisher {
 

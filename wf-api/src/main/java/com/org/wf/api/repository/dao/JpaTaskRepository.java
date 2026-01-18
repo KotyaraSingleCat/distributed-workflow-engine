@@ -1,6 +1,7 @@
 package com.org.wf.api.repository.dao;
 
 import com.org.wf.api.domain.Task;
+import com.org.wf.api.domain.TaskStatus;
 import com.org.wf.api.entity.TaskEntity;
 import com.org.wf.api.entity.WorkflowEntity;
 import com.org.wf.api.mapper.TaskMapper;
@@ -47,5 +48,10 @@ public class JpaTaskRepository implements TaskRepository {
     public Task findById(UUID id) {
         TaskEntity result = crudTaskRepository.findById(id).orElse(null);
         return mapper.toDomain(result);
+    }
+
+    @Override
+    public void updateStatus(UUID id, TaskStatus status) {
+        crudTaskRepository.updateTaskStatus(id, status.name());
     }
 }

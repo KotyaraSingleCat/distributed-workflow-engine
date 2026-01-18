@@ -36,16 +36,18 @@ public class WorkflowServiceTest {
 
     private WorkflowService service;
     private WorkflowRepository workflowRepository;
+    private TaskRepository taskRepository;
 
     @BeforeEach
     void setUp() {
         workflowRepository = new InMemoryWorkflowRepository();
+        taskRepository = new InMemoryTaskRepository();
         WorkflowMapper mapper = new FakeWorkflowMapper();
         TaskMapper taskMapper = new TaskMapperImpl();
         DagValidator dagValidator = mock(DagValidator.class);
         ApplicationEventPublisher publisher = mock(ApplicationEventPublisher.class);
 
-        service = new WorkflowService(workflowRepository, mapper, dagValidator, publisher, taskMapper);
+        service = new WorkflowService(workflowRepository, taskRepository, mapper, dagValidator, publisher, taskMapper);
     }
 
     static class FakeWorkflowMapper implements WorkflowMapper {
