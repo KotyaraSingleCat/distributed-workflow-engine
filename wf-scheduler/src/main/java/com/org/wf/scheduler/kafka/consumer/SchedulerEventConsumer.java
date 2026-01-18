@@ -38,7 +38,7 @@ public class SchedulerEventConsumer {
                 case "WorkflowStarted" -> onWorkflowStarted(objectMapper.treeToValue(event.event(), WorkflowStarted.class));
             }
         } catch (JsonProcessingException e) {
-            log.warn("Cannot deserialize JSON. This not WorkflowCreated event.");
+            log.warn("Cannot deserialize JSON. This not workflow.events type event.");
         }
     }
 

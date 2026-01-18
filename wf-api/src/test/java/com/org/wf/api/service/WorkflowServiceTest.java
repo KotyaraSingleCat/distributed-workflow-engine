@@ -14,6 +14,8 @@ import com.org.wf.api.dto.WorkflowDto;
 import com.org.wf.api.entity.WorkflowEntity;
 import com.org.wf.api.exception.WorkflowCannotRunException;
 import com.org.wf.api.exception.WorkflowNotFoundException;
+import com.org.wf.api.mapper.TaskMapper;
+import com.org.wf.api.mapper.TaskMapperImpl;
 import com.org.wf.api.mapper.WorkflowMapper;
 import com.org.wf.api.repository.TaskRepository;
 import com.org.wf.api.repository.WorkflowRepository;
@@ -34,16 +36,16 @@ public class WorkflowServiceTest {
 
     private WorkflowService service;
     private WorkflowRepository workflowRepository;
-    private WorkflowMapper mapper;
 
     @BeforeEach
     void setUp() {
         workflowRepository = new InMemoryWorkflowRepository();
-        mapper = new FakeWorkflowMapper();
+        WorkflowMapper mapper = new FakeWorkflowMapper();
+        TaskMapper taskMapper = new TaskMapperImpl();
         DagValidator dagValidator = mock(DagValidator.class);
         ApplicationEventPublisher publisher = mock(ApplicationEventPublisher.class);
 
-        service = new WorkflowService(workflowRepository, mapper, dagValidator, publisher);
+        service = new WorkflowService(workflowRepository, mapper, dagValidator, publisher, taskMapper);
     }
 
     static class FakeWorkflowMapper implements WorkflowMapper {

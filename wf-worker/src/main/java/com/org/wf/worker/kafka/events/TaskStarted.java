@@ -6,7 +6,7 @@ import java.util.UUID;
 public record TaskStarted(
         UUID workflowId,
         UUID taskId,
-        UUID workerId,
+        long workerId,
         Instant startedAt
 ) {
 }

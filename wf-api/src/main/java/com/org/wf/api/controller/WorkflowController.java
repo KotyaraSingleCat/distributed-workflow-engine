@@ -2,6 +2,7 @@ package com.org.wf.api.controller;
 
 import com.org.wf.api.dto.CreateTaskRequest;
 import com.org.wf.api.dto.CreateWorkflowRequest;
+import com.org.wf.api.dto.TaskDto;
 import com.org.wf.api.dto.WorkflowDto;
 import com.org.wf.api.service.WorkflowService;
 import lombok.AccessLevel;
@@ -42,5 +43,10 @@ public class WorkflowController implements WorkflowApi{
     @Override
     public WorkflowDto runWorkflow(UUID workflowId) {
         return service.runWorkflow(workflowId);
+    }
+
+    @Override
+    public TaskDto getTask(UUID workflowId, UUID taskId) {
+        return service.getTask(workflowId, taskId);
     }
 }

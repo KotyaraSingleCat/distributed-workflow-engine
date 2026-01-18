@@ -2,6 +2,7 @@ package com.org.wf.api.controller;
 
 import com.org.wf.api.dto.CreateTaskRequest;
 import com.org.wf.api.dto.CreateWorkflowRequest;
+import com.org.wf.api.dto.TaskDto;
 import com.org.wf.api.dto.WorkflowDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -64,4 +65,18 @@ public interface WorkflowApi {
     )
     @PostMapping("/{workflowId}/run")
     WorkflowDto runWorkflow(@PathVariable UUID workflowId);
+
+    @Operation(
+            summary = "Get a task by workflowId and taskId",
+            description = "Get task by given workflow ans task ids",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Task found"),
+                    @ApiResponse(responseCode = "404", description = "Task not found")
+            }
+    )
+    @GetMapping("/{workflowId}/tasks/{taskId}")
+    TaskDto getTask(
+            @PathVariable UUID workflowId,
+            @PathVariable UUID taskId
+    );
 }

@@ -4,11 +4,14 @@ import com.org.wf.api.domain.Task;
 import com.org.wf.api.domain.Workflow;
 import com.org.wf.api.dto.CreateTaskRequest;
 import com.org.wf.api.dto.CreateWorkflowRequest;
+import com.org.wf.api.dto.TaskDto;
 import com.org.wf.api.dto.WorkflowDto;
+import com.org.wf.api.exception.TaskNotFoundException;
 import com.org.wf.api.exception.WorkflowNotFoundException;
 import com.org.wf.api.kafka.events.TaskAdded;
 import com.org.wf.api.kafka.events.WorkflowCreated;
 import com.org.wf.api.kafka.events.WorkflowStarted;
+import com.org.wf.api.mapper.TaskMapper;
 import com.org.wf.api.mapper.WorkflowMapper;
 import com.org.wf.api.repository.WorkflowRepository;
 import lombok.AccessLevel;
@@ -34,6 +37,8 @@ public class WorkflowService {
     DagValidator validator;
 
     ApplicationEventPublisher publisher;
+
+    TaskMapper taskMapper;
 
     @Transactional
     public WorkflowDto createWorkflow(CreateWorkflowRequest request){
@@ -85,5 +90,22 @@ public class WorkflowService {
 
         publisher.publishEvent(new WorkflowStarted(workflowId, Instant.now()));
         return workflowMapper.toDto(result);
+    }
+
+    public TaskDto getTask(UUID workflowId, UUID taskId){
+        Workflow workflow = workflowRepository.findById(workflowId);
+        if (workflow == null) {
+            throw new WorkflowNotFoundException(String.format("Workflow %s not found.", workflowId));
+        }
+        Task task = workflow.getTasks()
+                .stream()
+                .filter(t -> taskId.equals(t.getId())).findFirst()
+                .orElseThrow(() -> new TaskNotFoundException("Task %s not found.".formatted(taskId)));
+
+        return taskMapper.toDto(task);
+    }
+
+    public void updateTaskStatus() {
+
     }
 }

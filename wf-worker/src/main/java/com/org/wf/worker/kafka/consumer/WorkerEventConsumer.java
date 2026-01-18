@@ -3,6 +3,7 @@ package com.org.wf.worker.kafka.consumer;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.org.wf.worker.kafka.events.EventEnvelope;
 import com.org.wf.worker.kafka.events.TaskScheduled;
+import com.org.wf.worker.runner.TaskWorker;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -19,16 +20,18 @@ public class WorkerEventConsumer {
 
     ObjectMapper objectMapper;
 
+    TaskWorker worker;
+
     @KafkaListener(
             topics = "task.events",
             groupId = "wf-worker"
     )
     public void processEvent(String message) {
         try {
-            log.info("Event published! {}", message);
             EventEnvelope event = objectMapper.readValue(message, EventEnvelope.class);
             TaskScheduled taskScheduled = objectMapper.treeToValue(event.event(), TaskScheduled.class);
             log.info("Task scheduled! workflowId: {}, taskId: {}, scheduledAt: {}", taskScheduled.workflowId(), taskScheduled.taskId(), taskScheduled.scheduledAt());
+            worker.startTask(taskScheduled);
         } catch (JsonProcessingException e) {
             log.warn("Cannot deserialize JSON. This not WorkflowCreated event.");
         }

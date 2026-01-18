@@ -1,6 +1,7 @@
 package com.org.wf.api.mapper;
 
 import com.org.wf.api.domain.Task;
+import com.org.wf.api.dto.TaskDto;
 import com.org.wf.api.entity.TaskDependencyEntity;
 import com.org.wf.api.entity.TaskDependencyId;
 import com.org.wf.api.entity.TaskEntity;
@@ -20,6 +21,8 @@ public interface TaskMapper {
     @Mapping(target = "workflow", ignore = true)
     @Mapping(target = "dependencies", ignore = true)
     TaskEntity toEntity(Task task);
+
+    TaskDto toDto(Task task);
 
     default UUID map(TaskDependencyEntity e) {
         return e.getId().getDependsOnTaskId();
